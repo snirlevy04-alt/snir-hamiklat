@@ -23,14 +23,15 @@ const TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  let rel = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-  if (rel === '/' || rel === '') rel = '/index.html';
+  const rel = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
 
-  const file = path.join(ROOT, path.normalize(rel).replace(/^([\\/])+/, ''));
-  if (!file.startsWith(ROOT)) {
+  let file = path.join(ROOT, path.normalize(rel).replace(/^([\\/])+/, ''));
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
     res.writeHead(403).end('Forbidden');
     return;
   }
+  // Serve index.html for any directory URL, the way GitHub Pages does.
+  if (rel.endsWith('/') || isDir(file)) file = path.join(file, 'index.html');
 
   fs.readFile(file, (err, buf) => {
     if (err) {
@@ -43,6 +44,10 @@ const server = http.createServer((req, res) => {
     }).end(buf);
   });
 });
+
+function isDir(p) {
+  try { return fs.statSync(p).isDirectory(); } catch { return false; }
+}
 
 server.listen(PORT, () => {
   console.log(`שניר המקלט → http://localhost:${PORT}`);

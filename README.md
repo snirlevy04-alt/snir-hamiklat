@@ -61,14 +61,57 @@ python -m http.server 8080
 
 ## Deploying
 
+### Publish to GitHub Pages (one command)
+
+From this folder, run:
+
+```powershell
+.\publish.ps1
+```
+
+It signs you in to GitHub (browser, one time), creates the repository, pushes, turns on
+Pages, waits for the first build and prints the live URL — and it is safe to re-run.
+
+Your site will be at:
+
+```
+https://<your-username>.github.io/snir-hamiklat/
+```
+
+Want it at the bare `https://<your-username>.github.io/` instead? Name the repo after
+your account:
+
+```powershell
+.\publish.ps1 -RepoName "<your-username>.github.io"
+```
+
+> GitHub Pages needs a **public** repo on a free account; that is the default here.
+> Only the app's code is published — your practice history never leaves your device.
+
+Doing it by hand instead:
+
+```powershell
+gh auth login
+gh repo create snir-hamiklat --public --source . --remote origin --push
+gh api -X POST repos/<user>/snir-hamiklat/pages -f "source[branch]=main" -f "source[path]=/"
+```
+
+### Other hosts
+
 The whole app is static, so any of these work with no configuration:
 
-- **GitHub Pages** — push the folder and enable Pages on the branch root.
 - **Vercel / Netlify / Cloudflare Pages** — "no framework / static site", output directory `.`.
 - **Any web server** — copy the folder into the document root.
 
-If you deploy to a subpath, everything already uses relative URLs (`./`), so no change is
-needed.
+Every URL in the app is relative (`./`), so hosting under a subpath such as
+`/snir-hamiklat/` works unchanged — this is covered by the end-to-end tests.
+
+### After it is live
+
+- Open the URL on your phone → **Add to Home Screen** to install it like a real app.
+- It works fully offline once loaded.
+- The first deploy can take a minute or two to start serving.
+- After an update, refresh once to pick up the new version.
 
 ## Layout
 
@@ -77,6 +120,7 @@ index.html                app shell, nav, theme bootstrap
 manifest.webmanifest      PWA metadata
 sw.js                     service worker (versioned cache)
 serve.js                  zero-dependency static server
+publish.ps1               one-command GitHub Pages publish
 css/app.css               design tokens, layout, components
 js/main.js                hash router, view loader, nav state
 js/store.js               localStorage state, stats, streaks
