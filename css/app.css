@@ -81,9 +81,10 @@ p{margin:0 0 .75rem}
 @media(max-width:899px){
   .sidenav{position:fixed;z-index:40;inset-block:0;inset-inline-start:0;width:250px;background:var(--bg-2);
     border-inline-end:1px solid var(--line);flex-direction:column;gap:.15rem;padding:1rem .6rem;
-    transform:translateX(100%);transition:transform .22s ease;display:flex}
-  html[dir="rtl"] .sidenav{transform:translateX(100%)}
-  .sidenav.open{transform:translateX(0)}
+    transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;display:flex}
+  /* RTL: the menu sits on the right and slides in from off-screen right. Keep the open rule
+     at least as specific as the closed one, or the menu never appears. */
+  .sidenav.open{transform:translateX(0);visibility:visible;transition:transform .22s ease}
   .sidenav a{display:flex;align-items:center;gap:.7rem;padding:.75rem .8rem;border-radius:12px;color:var(--txt-dim);font-weight:600}
   .sidenav a.active{background:var(--brand);color:var(--brand-ink)}
   .scrim{position:fixed;inset:0;background:rgba(2,6,16,.55);z-index:35}
