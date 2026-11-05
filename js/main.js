@@ -2,6 +2,7 @@
 import { $, $$, toast } from './util.js';
 import * as store from './store.js';
 import { loadBank } from './bank.js';
+import { face, startPeeks } from './snir.js';
 
 import home from './views/home.js';
 import practice from './views/practice.js';
@@ -67,13 +68,14 @@ async function render() {
     main.replaceChildren(node);
   } catch (err) {
     console.error(err);
-    main.replaceChildren(
-      Object.assign(document.createElement('div'), {
-        className: 'card',
-        innerHTML: `<h2>משהו השתבש</h2><p class="muted">${err.message}</p>
-                    <a class="btn primary" href="#/">חזרה לבית</a>`,
-      })
-    );
+    const card = Object.assign(document.createElement('div'), {
+      className: 'card center',
+      innerHTML: `<h2>משהו השתבש — גם למלך זה קורה</h2><p class="muted"></p>
+                  <a class="btn primary" href="#/">חזרה לבית</a>`,
+    });
+    card.querySelector('p').textContent = err.message;
+    card.prepend(face('tongue', { size: 84 }));
+    main.replaceChildren(card);
   }
 
   // Highlight the active nav entry for the top-level section.
@@ -139,6 +141,7 @@ async function boot() {
 
   window.addEventListener('hashchange', render);
   await render();
+  startPeeks();
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode is optional */ });

@@ -4,6 +4,7 @@ import * as store from '../store.js';
 import { getBank, DIFFS, DIFF_HE, DIFF_CLS } from '../bank.js';
 import { reviewWord, previewReview, dueWords, vocabStats, GRADES } from '../engine.js';
 import { refreshStreak, onLeave } from '../main.js';
+import { face, onAnswer, verdict } from '../snir.js';
 
 /** Deterministic pick so the "word of the day" is stable for the whole day. */
 function wordOfDay(words) {
@@ -154,7 +155,7 @@ function cards(words, diff) {
   const wrap = el('div');
   if (!queue.length) {
     return el('div', { class: 'empty' },
-      el('div', { class: 'big', text: '✨' }),
+      face('ferry', { size: 96 }),
       el('h2', { text: diff ? `אין מילים ברמה ${DIFF_HE[diff]} לחזרה כרגע` : 'אין מילים לחזרה כרגע' }),
       el('p', { text: 'חזור מאוחר יותר — או התחל תרגול אמריקאי.' }),
       el('a', { class: 'btn primary mt', href: vocabHref('quiz', diff) }, 'תרגול אמריקאי'));
@@ -222,6 +223,7 @@ function cards(words, diff) {
   function grade(w, g) {
     const card = reviewWord(w.id, GRADES[g]);
     store.recordVocab(w.id, g !== 'again', { mode: 'cards', roundStart });
+    onAnswer(g !== 'again');
     if (g === 'again') missed.add(w.id);
     tally[g] += 1;
     if (g === 'again') queue.push(w); // forgotten words come back at the end of this round
@@ -239,7 +241,7 @@ function cards(words, diff) {
         el('b', { text: String(tally[r.g]) }), el('small', { text: r.label })));
     }
     wrap.replaceChildren(el('section', { class: 'card qwrap center' },
-      el('div', { class: 'big', style: 'font-size:2.4rem', text: '🎉' }),
+      verdict(pct(done - tally.again, done)),
       el('h2', { text: `סיימת את הסבב · ${done} חזרות` }),
       list,
       el('p', { class: 'mute2 mt', text: 'מילים שלא זכרת חזרו אליך שוב בסוף הסבב. כל השאר יחזרו לפי מה שסימנת.' }),
@@ -313,6 +315,7 @@ function quiz(words, diff, { distractors = words, back = vocabHref(null, diff) }
         el('div', { class: 'ring', style: `--v:${pct(correct, pool.length)}` },
           el('div', null, el('b', { text: pct(correct, pool.length) + '%' }), el('span', { text: 'דיוק' }))),
         el('p', { class: 'muted', style: 'margin-top:.8rem', text: `${correct}/${pool.length}` }),
+        verdict(pct(correct, pool.length)),
         missed.size ? journalNote(missed.size) : null,
         el('div', { class: 'row mt', style: 'justify-content:center' },
           el('button', { class: 'btn primary', onclick: () => location.reload() }, 'סבב נוסף'),
@@ -349,6 +352,7 @@ function quiz(words, diff, { distractors = words, back = vocabHref(null, diff) }
           reviewWord(w.id, ok ? GRADES.good : GRADES.again);
           store.recordVocab(w.id, ok, { mode: 'quiz', chosen: c.id, toEnglish, roundStart });
           if (!ok) missed.add(w.id);
+          onAnswer(ok);
           store.touchDay(1, ok ? 1 : 0, 0);
           refreshStreak();
           [...list.children].forEach((li, k) => {

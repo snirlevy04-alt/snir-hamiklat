@@ -1,4 +1,4 @@
-# שניר המקלט · Snir HaMiklat
+# שניר מלך המקלט · Snir HaMiklat
 
 **מקלט ההכנה לאמירנט (אמיר״ם לשעבר)** — אפליקציית ווב להכנה לבחינת האנגלית של מאל״ו.
 עובדת בדפדפן, בטלפון, בטאבלט ובמחשב, ניתנת להתקנה כאפליקציה, ועובדת גם בלי אינטרנט.
@@ -39,6 +39,11 @@ backend — plain ES modules plus static JSON, so it runs from any static host a
 - **Stats** — score trend, per-section accuracy, per-topic weak points, vocabulary status.
 - **Offline + installable** — service worker caches the shell and the entire bank; add to
   home screen on iOS/Android or install from the desktop address bar.
+- **The king** — Snir's face is the logo (with a crown) and turns up around the app: the
+  loading screen, the home banner ("שניר מלך האנגלית של המזרח התיכון"), a quick reaction after
+  every answer (in the header's corner, so it never covers the question), end-of-round verdicts, empty states, toasts, and a face that peeks in from the
+  edge of the screen (tap it). Reactions and peeking can be switched off in Settings and never
+  appear during a simulation. Faces are circular crops in `img/snir/`.
 - **Dark / light theme**, full keyboard support (`1`–`4` to answer, arrows to navigate),
   RTL layout with correct LTR embedding for all English text.
 
@@ -132,6 +137,7 @@ js/util.js                DOM helper, shuffling, formatting
 js/views/*.js             one module per route
 data/*.json               question bank, vocabulary, strategy guide
 icons/                    app icons (incl. maskable)
+img/snir/                 face crops used around the app (js/snir.js)
 ```
 
 Adding a route is a single entry in the router plus a view module; adding questions is a

@@ -50,6 +50,6 @@ function isDir(p) {
 }
 
 server.listen(PORT, () => {
-  console.log(`שניר המקלט → http://localhost:${PORT}`);
+  console.log(`שניר מלך המקלט → http://localhost:${PORT}`);
   console.log('Ctrl+C to stop.');
 });

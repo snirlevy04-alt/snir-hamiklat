@@ -1,4 +1,4 @@
-/* Snir HaMiklat — persistent state (localStorage, offline-first) */
+/* שניר מלך המקלט — persistent state (localStorage, offline-first) */
 import { dayKey, daysBetween, clamp } from './util.js';
 
 const KEY = 'snir-hamiklat:v1';
@@ -15,7 +15,7 @@ function fresh() {
   return {
     v: 1,
     profile: { name: '', targetScore: 120, examDate: '', dailyGoal: 20 },
-    settings: { theme: 'dark', instantFeedback: true, shuffleOptions: true, showTimerInPractice: false },
+    settings: { theme: 'dark', instantFeedback: true, shuffleOptions: true, showTimerInPractice: false, snirReacts: true, snirPeeks: true },
     levels: { sentence: 3, restatement: 3, reading: 3 },
     windows: { sentence: [], restatement: [], reading: [] },
     seen: {},

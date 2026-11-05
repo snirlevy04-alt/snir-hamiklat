@@ -76,7 +76,6 @@ p{margin:0 0 .75rem}
   .sidenav a:hover{background:var(--surface);color:var(--txt)}
   .sidenav a.active{background:var(--brand);color:var(--brand-ink)}
   .main{padding-bottom:2rem}
-  .tabbar{display:none}
 }
 @media(max-width:899px){
   .sidenav{position:fixed;z-index:40;inset-block:0;inset-inline-start:0;width:250px;background:var(--bg-2);
@@ -96,6 +95,7 @@ p{margin:0 0 .75rem}
   color:var(--txt-mute);font-size:.68rem;font-weight:700;flex:1;max-width:5rem}
 .tabbar a.active{color:var(--brand)}
 .tabbar svg{width:21px;height:21px}
+@media(min-width:900px){.tabbar{display:none}} /* desktop uses the side menu; must follow the base .tabbar rule */
 
 /* ===== primitives ===== */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:1.1rem;box-shadow:var(--sh)}
@@ -298,3 +298,58 @@ label.fld>span{display:block;font-size:.85rem;color:var(--txt-dim);margin-bottom
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 .vwhat{margin:.35rem 0 0;padding:.45rem .7rem;border-radius:var(--r-sm);background:var(--bad-bg);color:var(--txt);
   border-inline-start:3px solid var(--bad);font-size:.92rem}
+
+/* ===== the king (Snir's face) ===== */
+.snir{position:relative;display:inline-block;flex:none;width:var(--s,48px);height:var(--s,48px);vertical-align:middle}
+.snir>img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--surface-2);
+  box-shadow:0 0 0 2px #fff,0 4px 14px rgba(0,0,0,.35)}
+.snir-crown{position:absolute;left:50%;top:0;width:64%;transform:translate(-50%,-64%) rotate(-12deg);pointer-events:none;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.snir-crown svg{display:block;width:100%;height:auto;stroke:none}
+/* header logo */
+.brand-mark.snir{--s:38px;background:none;border-radius:50%;margin-top:6px}
+.brand-mark.snir>img{box-shadow:0 0 0 2px var(--brand)}
+.brand:hover .snir-crown,.brand:focus-visible .snir-crown{transform:translate(-50%,-80%) rotate(14deg)}
+.brand:active .snir-crown{transform:translate(-50%,-120%) rotate(-30deg)}
+/* boot screen */
+.boot-logo.snir{--s:92px;background:none;border-radius:50%;animation:snirBounce 1s ease-in-out infinite}
+@keyframes snirBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+/* home banner */
+.hero{padding-bottom:5rem}
+.hero-title{display:flex;align-items:center;gap:.9rem;margin:.5rem 0 .9rem}
+.hero-title h1{font-size:1.45rem;line-height:1.25;margin:0;background:linear-gradient(90deg,#ffe680,#f7c531 60%,#fff2b3);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .hero-hi{font-size:1.15rem;margin-bottom:.2rem}
+html[data-theme="light"] .hero-title h1{background:none;color:#fff6cf}
+.hero-bomb{position:absolute;inset-inline-end:18px;bottom:-24px;transform:rotate(-14deg)}
+.hero-bomb>img{box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+/* reactions */
+/* lands in the header's corner (over the theme button and streak), never over the question */
+.snir-pop{position:fixed;z-index:61;top:calc(env(safe-area-inset-top) + 14px);inset-inline-end:10px;display:flex;align-items:center;gap:.45rem;
+  pointer-events:none;opacity:0;transform:translateY(-72px);transition:transform .32s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+.snir-pop.in{opacity:1;transform:none}
+.snir-pop.in .snir>img{animation:snirHop .45s .28s ease-out}
+@keyframes snirHop{0%,100%{transform:none}40%{transform:translateY(-6px) rotate(-10deg)}}
+.snir-pop .snir-bubble{font-size:.85rem;padding:.4rem .75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:min(240px,calc(100vw - 200px))}
+.snir-bubble,.snir-peek-bubble{background:#fff;color:#16213a;font-weight:800;font-size:.92rem;padding:.55rem .85rem;border-radius:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:min(62vw,280px)}
+.snir-pop.bad .snir-bubble{background:#ffe1e5}
+/* peek-a-boo */
+.snir-peek{position:fixed;z-index:44;padding:0;border:0;background:none;cursor:pointer;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.snir-peek.left{left:0;transform:translateX(-130%) rotate(40deg)}
+.snir-peek.left.in{transform:translateX(-40%) rotate(40deg)}
+.snir-peek.right{right:0;transform:translateX(130%) rotate(-40deg)}
+.snir-peek.right.in{transform:translateX(40%) rotate(-40deg)}
+.snir-peek-bubble{position:fixed;z-index:44;margin-top:-2.2rem}
+.snir-peek-bubble.left{left:56px}
+.snir-peek-bubble.right{right:56px}
+/* verdicts, empty states, toasts */
+.snir-verdict{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:1.3rem 0 .4rem}
+.snir-says{font-weight:800;color:var(--txt)}
+.empty .snir{margin-bottom:.8rem}
+.toast{display:flex;align-items:center;gap:.55rem}
+.toast::before{content:"";flex:none;width:26px;height:26px;margin-inline-start:-.55rem;border-radius:50%;
+  background:url(../img/snir/pool.webp) center/cover;box-shadow:0 0 0 1.5px var(--brand)}
+.king{display:flex;align-items:center;gap:1rem}
+.card.center>.snir{margin-bottom:.7rem}

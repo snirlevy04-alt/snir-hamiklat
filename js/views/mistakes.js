@@ -4,6 +4,7 @@ import * as store from '../store.js';
 import { SECTION_META } from '../store.js';
 import { getBank, topicHe } from '../bank.js';
 import { diffChip, highlight } from './vocab.js';
+import { face } from '../snir.js';
 
 const bdi = (text) => el('bdi', { dir: 'ltr', text });
 
@@ -32,7 +33,7 @@ export default async function mistakes(params) {
 
   if (!qm.length && !vm.length) {
     wrap.append(el('div', { class: 'empty' },
-      el('div', { class: 'big', text: '🧼' }),
+      face('night', { size: 96, crown: true }),
       el('h2', { text: 'היומן ריק' }),
       el('p', { text: 'או שעוד לא התחלת, או שאתה פשוט טוב. לך לתרגל ונראה.' }),
       el('a', { class: 'btn primary mt', href: '#/practice' }, 'לתרגול')));

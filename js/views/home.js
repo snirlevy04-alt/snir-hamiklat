@@ -4,6 +4,7 @@ import * as store from '../store.js';
 import { LEVEL_HE, bandFor } from '../engine.js';
 import { getBank } from '../bank.js';
 import { SECTION_META, SECTIONS } from '../store.js';
+import { face } from '../snir.js';
 
 function daysToExam(dateStr) {
   if (!dateStr) return null;
@@ -35,7 +36,10 @@ export default async function home() {
   /* ---- hero ---- */
   const name = s.profile.name?.trim();
   wrap.append(el('section', { class: 'hero' },
-    el('h1', { text: `${greeting()}${name ? ', ' + name : ''} 👋` }),
+    el('div', { class: 'hero-title' },
+      face('coffee', { size: 60, crown: true }),
+      el('h1', { text: 'שניר מלך האנגלית של המזרח התיכון' })),
+    el('h2', { class: 'hero-hi', text: `${greeting()}${name ? ', ' + name : ''} 👋` }),
     el('p', {
       text: dte === null
         ? 'אין תאריך בחינה מוגדר — אפשר להוסיף אותו בתכנית הלימוד.'
@@ -47,6 +51,7 @@ export default async function home() {
       el('a', { class: 'btn primary', href: '#/run?section=mix&mode=practice' }, '▶︎ המשך תרגול'),
       el('a', { class: 'btn ghost', href: '#/simulation', style: 'color:#fff;border-color:rgba(255,255,255,.35)' }, 'סימולציה מלאה'),
     ),
+    face('tank', { size: 92, cls: 'hero-bomb' }), // photobombs the banner from below
   ));
 
   /* ---- daily goal ---- */

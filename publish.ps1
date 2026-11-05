@@ -1,5 +1,5 @@
 <#
-    שניר המקלט — publish to GitHub Pages.
+    שניר מלך המקלט — publish to GitHub Pages.
 
     Run this once:   .\publish.ps1
     It is safe to re-run; every step detects work that is already done.
@@ -168,7 +168,7 @@ if ($url) {
     }
 
     Write-Host ''
-    if ($live) { Write-Host '  שניר המקלט is LIVE:' -ForegroundColor Green }
+    if ($live) { Write-Host '  שניר מלך המקלט is LIVE:' -ForegroundColor Green }
     else { Warn 'Pages is configured but not serving yet - give it a minute, then open:' }
     Write-Host "  $url" -ForegroundColor White
     Write-Host ''

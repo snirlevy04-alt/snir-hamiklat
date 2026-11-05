@@ -1,13 +1,14 @@
 /* Question runner — adaptive practice and timed simulation */
 import { el, $, mmss, pct, shuffle, toast, LETTERS, clamp } from '../util.js';
 import * as store from '../store.js';
-import { SECTION_META } from '../store.js';
+import { SECTION_META, SECTIONS } from '../store.js';
 import {
   nextQuestion, presentOptions, retune, LEVEL_HE, estimateAbility,
   scoreItems, bandFor,
 } from '../engine.js';
 import { getBank, topicHe } from '../bank.js';
 import { navigate, onLeave, refreshStreak } from '../main.js';
+import { onAnswer, verdict } from '../snir.js';
 
 /* Chapter layout for a full simulation.
 
@@ -147,10 +148,17 @@ async function practiceRunner(params) {
   const foot = el('div', { class: 'row mt', style: 'justify-content:flex-end' });
   wrap.append(bar, host, foot);
 
-  const sectionOf = () => (section === 'mix' || section === 'mistakes' ? q.section : section);
+  // Mixed sets take the section of the current question — which does not exist yet when the
+  // first question is being picked.
+  const sectionOf = () => (section === 'mix' || section === 'mistakes' ? q?.section : section);
 
   function level() {
-    return lock ?? store.get().levels[sectionOf()] ?? 3;
+    if (lock) return lock;
+    const levels = store.get().levels;
+    const sec = sectionOf();
+    if (sec) return levels[sec] ?? 3;
+    const all = SECTIONS.map((s) => levels[s]).filter(Number.isFinite);
+    return all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : 3;
   }
 
   function drawBar() {
@@ -199,6 +207,7 @@ async function practiceRunner(params) {
     ses.history.push({ id: q.id, level: q.level, correct, section: q.section });
 
     store.recordAnswer({ q, correct, seconds, chosen: view.sourceIndex[chosen], mode: 'practice' });
+    onAnswer(correct);
     const { changed } = lock ? { changed: 0 } : retune(sectionOf());
     refreshStreak();
 
@@ -252,6 +261,7 @@ function summary(ses, seconds, section) {
     el('h1', { text: ses.answered ? 'סיימת 🎉' : 'יצאת מוקדם' }),
     ses.answered ? el('div', { class: 'ring', style: `--v:${acc}` },
       el('div', null, el('b', { text: acc + '%' }), el('span', { text: 'דיוק' }))) : null,
+    ses.answered ? verdict(acc) : null,
     el('p', { class: 'muted', style: 'margin-top:.8rem', text: `${ses.correct} מתוך ${ses.answered} · ${mmss(seconds)}` }),
     est ? el('p', { class: 'chip brand', text: `ציון משוער לפי התרגול הזה: ${est}` }) : null,
   ));
@@ -546,6 +556,7 @@ function simResults({ score, correct, graded, bySection, seconds }) {
     el('h1', { text: 'תוצאות הסימולציה' }),
     el('div', { class: 'ring', style: `--v:${((score - 50) / 100) * 100}` },
       el('div', null, el('b', { text: score }), el('span', { text: 'ציון משוער' }))),
+    verdict(pct(correct, graded.length)),
     el('p', { class: 'chip brand', style: 'margin-top:.8rem', text: band.he + (band.note ? ` · ${band.note}` : '') }),
     el('p', { class: 'muted', style: 'margin-top:.6rem', text: `${correct}/${graded.length} נכונות · ${mmss(seconds)}` }),
     score >= target

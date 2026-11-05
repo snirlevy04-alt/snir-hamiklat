@@ -3,6 +3,7 @@ import { el, toast } from '../util.js';
 import * as store from '../store.js';
 import { applyTheme } from '../main.js';
 import { getBank } from '../bank.js';
+import { face, peek } from '../snir.js';
 
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
@@ -30,10 +31,26 @@ export default async function settings() {
     }, 'מונע שינון של מיקום התשובה הנכונה.'),
   ));
 
+  /* ---- the king ---- */
+  wrap.append(el('section', { class: 'card mt' },
+    el('div', { class: 'king' },
+      face('ferry', { size: 64, crown: true }),
+      el('div', null,
+        el('h3', { text: '👑 המלך' }),
+        el('p', { class: 'mute2', text: 'שניר, מלך האנגלית של המזרח התיכון, מלווה אותך באפליקציה.' }))),
+    toggle('שניר מגיב לתשובות', s.settings.snirReacts, (on) => {
+      store.update((st) => { st.settings.snirReacts = on; });
+    }, 'אחרי כל תשובה — בפינה העליונה, לשנייה וחצי, בלי להסתיר את השאלה.'),
+    toggle('שניר מציץ מדי פעם', s.settings.snirPeeks, (on) => {
+      store.update((st) => { st.settings.snirPeeks = on; });
+      if (on) setTimeout(peek, 300);
+    }, 'מקצה המסך, פעם בכמה דקות. אפשר ללחוץ עליו. לא מופיע בזמן סימולציה.'),
+  ));
+
   /* ---- install ---- */
   wrap.append(el('section', { class: 'card mt' },
     el('h3', { text: '📲 התקנה על המכשיר' }),
-    el('p', { class: 'mute2', text: 'אפשר להתקין את שניר המקלט כאפליקציה — היא תעבוד גם בלי אינטרנט, במסך מלא, מכל מכשיר.' }),
+    el('p', { class: 'mute2', text: 'אפשר להתקין את שניר מלך המקלט כאפליקציה — היא תעבוד גם בלי אינטרנט, במסך מלא, מכל מכשיר.' }),
     el('button', {
       class: 'btn primary', onclick: async () => {
         if (!deferredPrompt) {
@@ -103,7 +120,7 @@ export default async function settings() {
   };
   wrap.append(el('section', { class: 'card mt' },
     el('h3', { text: 'על האפליקציה' }),
-    el('p', { class: 'mute2', text: `שניר המקלט · מאגר נוכחי: ${counts.sentence} השלמת משפטים · ${counts.restatement} ניסוח מחדש · ${counts.reading} שאלות הבנת הנקרא על ${counts.passages} קטעים · ${counts.vocab} מילים.` }),
+    el('p', { class: 'mute2', text: `שניר מלך המקלט · מאגר נוכחי: ${counts.sentence} השלמת משפטים · ${counts.restatement} ניסוח מחדש · ${counts.reading} שאלות הבנת הנקרא על ${counts.passages} קטעים · ${counts.vocab} מילים.` }),
     el('p', { class: 'mute2', text: 'כל השאלות, הקטעים וההסברים נכתבו במיוחד לאפליקציה הזו בהשראת הסגנון ורמות הקושי של הבחינה. הן אינן שאלות רשמיות של מאל״ו, והציון המוצג הוא הערכה סטטיסטית בלבד.' }),
   ));
 

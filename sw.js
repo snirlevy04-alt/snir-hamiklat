@@ -1,7 +1,7 @@
 /* Snir HaMiklat — service worker
    App shell + question bank are cached so the app works offline. */
 
-const VERSION = 'v1.6.0';
+const VERSION = 'v1.7.1';
 const CACHE = `snir-hamiklat-${VERSION}`;
 
 const SHELL = [
@@ -14,6 +14,7 @@ const SHELL = [
   './js/store.js',
   './js/engine.js',
   './js/bank.js',
+  './js/snir.js',
   './js/views/home.js',
   './js/views/practice.js',
   './js/views/run.js',
@@ -29,7 +30,17 @@ const SHELL = [
   './data/reading.json',
   './data/vocab.json',
   './data/tips.json',
-  './icons/icon.svg',
+  './icons/favicon-64.png',
+  './img/snir/campfire.webp',
+  './img/snir/lisbon.webp',
+  './img/snir/coffee.webp',
+  './img/snir/tank.webp',
+  './img/snir/lounger.webp',
+  './img/snir/night.webp',
+  './img/snir/cave.webp',
+  './img/snir/ferry.webp',
+  './img/snir/pool.webp',
+  './img/snir/tongue.webp',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
