@@ -97,6 +97,9 @@ if (-not (Test-Path '.git')) { Git init -b main | Out-Null }
 if ((Git rev-parse --abbrev-ref HEAD).Output -ne 'main') { Git branch -M main | Out-Null }
 
 if ((Git status --porcelain).Output) {
+    $pending = (Git status --porcelain).Output -split "`n" | Where-Object { $_ }
+    Warn "Committing $($pending.Count) changed file(s):"
+    $pending | ForEach-Object { Write-Host "      $($_.Trim())" -ForegroundColor DarkGray }
     Git add -A | Out-Null
     $commit = Git commit -m 'Snir HaMiklat: publish to GitHub Pages' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'
     if (-not $commit.Ok) { throw "Commit failed:`n$($commit.Output)" }
