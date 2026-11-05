@@ -67,6 +67,7 @@ p{margin:0 0 .75rem}
   padding-inline:max(.8rem,env(safe-area-inset-right)) }
 .sidenav{display:none}
 .main{flex:1;min-width:0;padding:1rem 0 5.5rem}
+.main:focus-visible{outline:none} /* focused by the router for screen readers, not interactive */
 
 @media(min-width:900px){
   #navToggle{display:none}
@@ -205,6 +206,37 @@ details.acc .why{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Co
 .vex{direction:ltr;text-align:left;color:var(--txt-dim);font-style:italic}
 .vex mark{background:color-mix(in srgb,var(--brand) 24%,transparent);color:var(--txt);font-style:normal;font-weight:700;
   border-radius:5px;padding:0 .2em}
+
+/* flashcards */
+.fc-step{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;color:var(--txt-dim)}
+.fc-step b{display:inline-grid;place-content:center;width:24px;height:24px;border-radius:50%;flex:none;
+  background:var(--brand);color:var(--brand-ink);font-size:.78rem}
+.vcard.fc-back{min-height:auto;padding:1.2rem 1rem}
+.fc-detail{display:grid;gap:.7rem;margin:0 0 1.2rem;padding:.85rem 1rem;border-radius:var(--r);
+  background:var(--surface-2);border:1px solid var(--line)}
+.fc-detail dt{font-size:.75rem;font-weight:800;color:var(--txt-mute);margin:0 0 .15rem}
+.fc-detail dd{margin:0}
+.fc-syn{direction:ltr;text-align:left;color:var(--txt-dim)}
+.fc-ask{margin:0 0 .25rem}
+.recall,.recall-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.75rem}
+@media(max-width:560px){.recall,.recall-sum{grid-template-columns:repeat(2,1fr)}}
+.rbtn{position:relative;display:grid;gap:.2rem;justify-items:center;align-content:center;text-align:center;min-height:72px;
+  padding:.7rem .45rem;border-radius:var(--r);border:1.5px solid var(--line);border-top-width:4px;
+  background:var(--surface-2);color:var(--txt);font:inherit;cursor:pointer;transition:.14s}
+.rbtn:hover{background:color-mix(in srgb,var(--brand) 8%,var(--surface-2))}
+.rbtn b{display:flex;align-items:center;gap:.35rem;font-size:.95rem}
+.rbtn small{font-size:.78rem;color:var(--txt-mute);font-weight:600}
+.rbtn .ric{font-weight:900}
+.rbtn.again{border-top-color:var(--bad)}.rbtn.again .ric{color:var(--bad)}
+.rbtn.hard{border-top-color:var(--warn)}.rbtn.hard .ric{color:var(--warn)}
+.rbtn.good{border-top-color:var(--brand)}.rbtn.good .ric{color:var(--brand-2)}
+.rbtn.easy{border-top-color:var(--ok)}.rbtn.easy .ric{color:var(--ok)}
+.recall-sum .rbtn b{font-size:1.5rem}
+.rbtn kbd{position:absolute;top:.35rem;inset-inline-start:.4rem}
+kbd{font-family:inherit;font-size:.7rem;font-weight:700;line-height:1.4;padding:0 .35rem;border-radius:5px;
+  border:1px solid var(--line);background:var(--surface);color:var(--txt-mute)}
+.kbd-hint{margin:.7rem 0 0;text-align:center;font-size:.78rem;color:var(--txt-mute)}
+@media(hover:none){.kbd-hint,.rbtn kbd{display:none}}
 
 /* example sentences under a quiz answer */
 .exlist{display:grid;gap:.5rem;margin-top:.8rem}

@@ -2,8 +2,8 @@
 import { el, shuffle, pick, toast, pct, LETTERS, dayKey } from '../util.js';
 import * as store from '../store.js';
 import { getBank, DIFFS, DIFF_HE, DIFF_CLS } from '../bank.js';
-import { reviewWord, dueWords, vocabStats, GRADES } from '../engine.js';
-import { refreshStreak } from '../main.js';
+import { reviewWord, previewReview, dueWords, vocabStats, GRADES } from '../engine.js';
+import { refreshStreak, onLeave } from '../main.js';
 
 /** Deterministic pick so the "word of the day" is stable for the whole day. */
 function wordOfDay(words) {
@@ -14,7 +14,7 @@ function wordOfDay(words) {
 }
 
 /** Coloured easy / medium / hard chip for a word. */
-const diffChip = (w) => el('span', { class: `chip ${DIFF_CLS[w.diff]}`, text: DIFF_HE[w.diff] });
+const diffChip = (w, prefix = '') => el('span', { class: `chip ${DIFF_CLS[w.diff]}`, text: prefix + DIFF_HE[w.diff] });
 
 /** Link inside the vocab route that keeps the chosen difficulty tier. */
 function vocabHref(mode, diff) {
@@ -75,7 +75,7 @@ function menu(all, diff) {
   wrap.append(el('div', { class: 'grid g2 mt' },
     el('section', { class: 'card' },
       el('h3', { text: '🗂️ כרטיסיות' }),
-      el('p', { class: 'mute2', text: 'רואה מילה, נזכר בתרגום, ומדרג כמה היה קל. האלגוריתם קובע מתי לחזור עליה.' }),
+      el('p', { class: 'mute2', text: 'רואה מילה באנגלית, מנסה להיזכר בפירוש, חושף את התרגום ומסמן כמה טוב זכרת. לפי זה נקבע מתי המילה תחזור אליך.' }),
       el('a', { class: 'btn primary block', href: vocabHref('cards', diff) }, st.due ? `חזרה על ${st.due} מילים` : 'למד מילים חדשות')),
     el('section', { class: 'card' },
       el('h3', { text: '✅ תרגול אמריקאי' }),
@@ -104,6 +104,33 @@ function menu(all, diff) {
 const stat = (n, label) => el('div', { class: 'stat' }, el('b', { text: n }), el('span', { text: label }));
 
 /* ---------------- flashcards ---------------- */
+
+/** "When will this word come back", in Hebrew, for an interval in days (0 = later this round). */
+function whenHe(days) {
+  if (days <= 0) return 'שוב בסבב הזה';
+  if (days === 1) return 'מחר';
+  if (days === 2) return 'בעוד יומיים';
+  if (days === 7) return 'בעוד שבוע';
+  if (days === 14) return 'בעוד שבועיים';
+  if (days < 30) return `בעוד ${days} ימים`;
+  const m = Math.round(days / 30);
+  if (m >= 12) return 'בעוד שנה';
+  return m === 1 ? 'בעוד חודש' : m === 2 ? 'בעוד חודשיים' : `בעוד ${m} חודשים`;
+}
+
+/**
+ * The four self-assessment answers. They describe how well *you* remembered —
+ * deliberately not worded "easy / hard", which are the words' difficulty tiers.
+ */
+const RECALL = [
+  { g: 'again', label: 'לא זכרתי', icon: '✗' },
+  { g: 'hard', label: 'זכרתי בקושי', icon: '~' },
+  { g: 'good', label: 'זכרתי', icon: '✓' },
+  { g: 'easy', label: 'זכרתי מיד', icon: '⚡' },
+];
+
+const step = (n, text) => el('div', { class: 'fc-step' }, el('b', { text: n }), `שלב ${n} מתוך 2 · ${text}`);
+
 function cards(words, diff) {
   const queue = dueWords(words, 25);
   const wrap = el('div');
@@ -115,55 +142,100 @@ function cards(words, diff) {
       el('a', { class: 'btn primary mt', href: vocabHref('quiz', diff) }, 'תרגול אמריקאי'));
   }
 
-  let i = 0, revealed = false, done = 0;
+  let i = 0, revealed = false;
+  const tally = { again: 0, hard: 0, good: 0, easy: 0 };
   const host = el('div');
   const bar = el('div', { class: 'simbar' });
   wrap.append(bar, host);
 
   function draw() {
-    if (i >= queue.length) {
-      store.touchDay(0, 0, 0);
-      wrap.replaceChildren(el('div', { class: 'empty' },
-        el('div', { class: 'big', text: '🎉' }),
-        el('h2', { text: `סיימת ${done} מילים` }),
-        el('a', { class: 'btn primary mt', href: vocabHref(null, diff) }, 'חזרה לאוצר מילים')));
-      return;
-    }
+    if (i >= queue.length) return finish();
     const w = queue[i];
     bar.replaceChildren(
-      el('span', { class: 'chip brand', text: `${i + 1}/${queue.length}` }),
-      diffChip(w),
-      el('a', { class: 'btn sm ghost', href: vocabHref(null, diff) }, 'יציאה'));
+      el('div', { class: 'row' },
+        el('span', { class: 'chip brand', text: `כרטיס ${i + 1} מתוך ${queue.length}` }),
+        diffChip(w, 'רמת המילה: '),
+        el('a', { class: 'btn sm ghost', href: vocabHref(null, diff) }, 'יציאה')),
+      el('div', { class: 'bar' }, el('i', { style: `width:${pct(i, queue.length)}%` })));
 
-    const card = el('section', { class: 'card qwrap' },
-      el('div', { class: 'vcard' },
-        el('div', { class: 'vword', text: w.w }),
-        el('div', { class: 'vpos', text: w.pos }),
-        revealed ? el('div', { class: 'vheb', text: w.he }) : el('div', { class: 'mute2', text: 'מה התרגום?' }),
-        revealed && w.ex ? el('div', { class: 'vex', text: `“${w.ex}”` }) : null,
-        revealed && w.syn ? el('div', { class: 'mute2', style: 'direction:ltr', text: `≈ ${w.syn}` }) : null,
-      ));
-
+    const card = el('section', { class: 'card qwrap' });
     if (!revealed) {
-      card.append(el('button', { class: 'btn primary block', onclick: () => { revealed = true; draw(); } }, 'גלה תשובה'));
+      card.append(
+        step(1, 'נסה להיזכר'),
+        el('div', { class: 'vcard' },
+          el('div', { class: 'vword', text: w.w }),
+          el('div', { class: 'vpos', text: w.pos }),
+          el('p', { class: 'muted', style: 'margin:.6rem 0 0', text: 'מה פירוש המילה? נסה להיזכר בראש, ואז חשוף את התרגום.' })),
+        el('button', { class: 'btn primary block', onclick: reveal }, 'הצג תרגום'),
+        el('p', { class: 'kbd-hint' }, 'מקלדת: ', el('kbd', { text: 'רווח' }), ' להצגת התרגום'));
     } else {
-      const row = el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr);gap:.4rem' });
-      const opts = [['again', 'שוב', 'danger'], ['hard', 'קשה', ''], ['good', 'טוב', ''], ['easy', 'קל', 'primary']];
-      for (const [g, label, cls] of opts) {
-        row.append(el('button', { class: `btn sm ${cls}`, onclick: () => grade(w, GRADES[g]) }, label));
-      }
-      card.append(row);
+      const details = el('dl', { class: 'fc-detail' });
+      if (w.ex) details.append(el('div', null, el('dt', { text: 'משפט לדוגמה' }), el('dd', { class: 'vex' }, '“', ...highlight(w.ex, w.w), '”')));
+      if (w.syn) details.append(el('div', null, el('dt', { text: 'מילים נרדפות' }), el('dd', { class: 'fc-syn', text: w.syn })));
+
+      const grid = el('div', { class: 'recall' });
+      RECALL.forEach((r, k) => {
+        const next = previewReview(w.id, GRADES[r.g]);
+        grid.append(el('button', { class: `rbtn ${r.g}`, type: 'button', onclick: () => grade(w, r.g) },
+          el('b', null, el('span', { class: 'ric', 'aria-hidden': 'true', text: r.icon }), r.label),
+          el('small', { text: `תחזור ${whenHe(next.interval)}` }),
+          el('kbd', { 'aria-hidden': 'true', text: String(k + 1) })));
+      });
+
+      card.append(
+        step(2, 'סמן כמה טוב זכרת'),
+        el('div', { class: 'vcard fc-back' },
+          el('div', { class: 'vword', text: w.w }),
+          el('div', { class: 'vpos', text: w.pos }),
+          el('div', { class: 'vheb', text: w.he })),
+        details.childElementCount ? details : null,
+        el('h3', { class: 'fc-ask', text: 'כמה טוב זכרת את הפירוש?' }),
+        el('p', { class: 'mute2', text: 'התשובה שלך קובעת מתי המילה תחזור אליך לחזרה — ככל שזכרת טוב יותר, היא תחזור מאוחר יותר. זה לא דירוג של רמת הקושי של המילה.' }),
+        grid,
+        el('p', { class: 'kbd-hint' }, 'מקלדת: ', el('kbd', { text: '1' }), '–', el('kbd', { text: '4' }), ' לבחירה'));
     }
     host.replaceChildren(card);
   }
 
+  function reveal() { revealed = true; draw(); }
+
   function grade(w, g) {
-    const card = reviewWord(w.id, g);
-    done += 1;
-    if (g < 3) queue.push(w); // re-queue lapses at the end of the session
-    toast(g < 3 ? 'נחזור אליה בהמשך' : `חזרה בעוד ${card.interval} ימים`);
+    const card = reviewWord(w.id, GRADES[g]);
+    tally[g] += 1;
+    if (g === 'again') queue.push(w); // forgotten words come back at the end of this round
+    toast(g === 'again' ? 'המילה תחזור שוב בסבב הזה' : `המילה תחזור ${whenHe(card.interval)}`);
     i += 1; revealed = false; draw();
   }
+
+  function finish() {
+    document.removeEventListener('keydown', keys);
+    store.touchDay(0, 0, 0);
+    const done = Object.values(tally).reduce((a, b) => a + b, 0);
+    const list = el('div', { class: 'recall-sum' });
+    for (const r of RECALL) {
+      list.append(el('div', { class: `rbtn ${r.g}`, style: 'cursor:default' },
+        el('b', { text: String(tally[r.g]) }), el('small', { text: r.label })));
+    }
+    wrap.replaceChildren(el('section', { class: 'card qwrap center' },
+      el('div', { class: 'big', style: 'font-size:2.4rem', text: '🎉' }),
+      el('h2', { text: `סיימת את הסבב · ${done} חזרות` }),
+      list,
+      el('p', { class: 'mute2 mt', text: 'מילים שלא זכרת חזרו אליך שוב בסוף הסבב. כל השאר יחזרו לפי מה שסימנת.' }),
+      el('div', { class: 'row mt', style: 'justify-content:center' },
+        el('a', { class: 'btn primary', href: vocabHref(null, diff) }, 'חזרה לאוצר מילים'),
+        el('a', { class: 'btn', href: vocabHref('quiz', diff) }, 'תרגול אמריקאי'))));
+  }
+
+  function keys(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea,select')) return;
+    if (!revealed && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) {
+      e.preventDefault(); reveal(); return;
+    }
+    const n = Number(e.key);
+    if (revealed && n >= 1 && n <= 4) { e.preventDefault(); grade(queue[i], RECALL[n - 1].g); }
+  }
+  document.addEventListener('keydown', keys);
+  onLeave(() => document.removeEventListener('keydown', keys));
 
   draw();
   return wrap;

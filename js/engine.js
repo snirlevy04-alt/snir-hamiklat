@@ -158,26 +158,51 @@ const DAY = 86400000;
 
 export function reviewWord(wordId, grade) {
   const s = store.get();
-  const card = (s.vocab[wordId] ||= { ease: 2.5, interval: 0, reps: 0, lapses: 0, due: 0, seen: 0 });
-  card.seen += 1;
+  const card = schedule(s.vocab[wordId] || newCard(), grade);
+  s.vocab[wordId] = card;
+  store.save();
+  return card;
+}
 
-  if (grade < 3) {
+/** What reviewWord would do for this grade, without saving — used to label the buttons. */
+export function previewReview(wordId, grade) {
+  return schedule(store.get().vocab[wordId] || newCard(), grade);
+}
+
+const newCard = () => ({ ease: 2.5, interval: 0, reps: 0, lapses: 0, due: 0, seen: 0 });
+
+/**
+ * Pure scheduling step. "again" brings the word back in ~8 minutes; hard / good / easy
+ * always give strictly increasing day intervals so the three answers mean different things
+ * (first success: 1 / 2 / 4 days, afterwards scaled by the previous interval and the ease).
+ */
+function schedule(prev, grade, now = Date.now()) {
+  const card = { ...prev, seen: prev.seen + 1 };
+
+  if (grade < GRADES.hard) {
     card.reps = 0;
     card.lapses += 1;
     card.ease = clamp(card.ease - 0.2, 1.3, 2.8);
     card.interval = 0;
-    card.due = Date.now() + 8 * 60000; // back in ~8 minutes
-  } else {
-    card.reps += 1;
-    card.ease = clamp(card.ease + (0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02)), 1.3, 2.8);
-    if (card.reps === 1) card.interval = 1;
-    else if (card.reps === 2) card.interval = 3;
-    else card.interval = Math.round(card.interval * card.ease);
-    if (grade === GRADES.easy) card.interval = Math.round(card.interval * 1.3);
-    card.interval = clamp(card.interval, 1, 365);
-    card.due = Date.now() + card.interval * DAY;
+    card.due = now + 8 * 60000;
+    return card;
   }
-  store.save();
+
+  card.reps += 1;
+  card.ease = clamp(card.ease + (0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02)), 1.3, 2.8);
+
+  let hard, good, easy;
+  if (card.reps === 1) {
+    [hard, good, easy] = [1, 2, 4];
+  } else {
+    const last = Math.max(1, prev.interval);
+    hard = Math.max(last + 1, Math.round(last * 1.2));
+    good = Math.max(hard + 1, Math.round(last * prev.ease));
+    easy = Math.max(good + 1, Math.round(last * prev.ease * 1.3));
+  }
+  const days = grade === GRADES.hard ? hard : grade === GRADES.easy ? easy : good;
+  card.interval = clamp(days, 1, 365);
+  card.due = now + card.interval * DAY;
   return card;
 }
 
