@@ -296,3 +296,5 @@ label.fld>span{display:block;font-size:.85rem;color:var(--txt-dim);margin-bottom
 .empty{text-align:center;padding:2.4rem 1rem;color:var(--txt-mute)}
 .empty .big{font-size:2.4rem;margin-bottom:.4rem}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+.vwhat{margin:.35rem 0 0;padding:.45rem .7rem;border-radius:var(--r-sm);background:var(--bad-bg);color:var(--txt);
+  border-inline-start:3px solid var(--bad);font-size:.92rem}

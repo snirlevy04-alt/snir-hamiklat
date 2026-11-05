@@ -113,7 +113,7 @@ export default async function home() {
   wrap.append(el('h2', { class: 'mt2', text: 'קיצורי דרך' }),
     el('div', { class: 'grid g3' },
       quick('🧠', 'אוצר מילים', `${store.get().vocab ? Object.keys(s.vocab).length : 0} מילים בלמידה`, '#/vocab'),
-      quick('⚠️', 'יומן טעויות', `${s.mistakes.length} שאלות לחזרה`, '#/mistakes'),
+      quick('⚠️', 'יומן טעויות', s.vocabMistakes.length ? `${s.mistakes.length} שאלות · ${s.vocabMistakes.length} מילים לחזרה` : `${s.mistakes.length} שאלות לחזרה`, '#/mistakes'),
       quick('🗓️', 'תכנית לימוד', 'המסלול עד הבחינה', '#/plan'),
       quick('💡', 'טיפים', 'אסטרטגיות לבחינה', '#/tips'),
     ));

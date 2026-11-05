@@ -1,7 +1,7 @@
 /* Snir HaMiklat — service worker
    App shell + question bank are cached so the app works offline. */
 
-const VERSION = 'v1.5.1';
+const VERSION = 'v1.6.0';
 const CACHE = `snir-hamiklat-${VERSION}`;
 
 const SHELL = [

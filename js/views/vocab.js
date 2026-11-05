@@ -14,7 +14,7 @@ function wordOfDay(words) {
 }
 
 /** Coloured easy / medium / hard chip for a word. */
-const diffChip = (w, prefix = '') => el('span', { class: `chip ${DIFF_CLS[w.diff]}`, text: prefix + DIFF_HE[w.diff] });
+export const diffChip = (w, prefix = '') => el('span', { class: `chip ${DIFF_CLS[w.diff]}`, text: prefix + DIFF_HE[w.diff] });
 
 /** Link inside the vocab route that keeps the chosen difficulty tier. */
 function vocabHref(mode, diff) {
@@ -29,10 +29,28 @@ export default async function vocab(params) {
   const all = getBank().vocab;
   const diff = DIFFS.includes(params.diff) ? params.diff : null;
   const words = diff ? all.filter((w) => w.diff === diff) : all;
+  if (params.mode === 'quiz' && params.from === 'mistakes') return mistakesQuiz(all);
   if (params.mode === 'cards') return cards(words, diff);
   if (params.mode === 'quiz') return quiz(words, diff);
   return menu(all, diff);
 }
+
+/** Multiple-choice round over the words in the mistake journal (wrong options come from all words). */
+function mistakesQuiz(all) {
+  const ids = new Set(store.get().vocabMistakes.map((m) => m.id));
+  const words = all.filter((w) => ids.has(w.id));
+  if (!words.length) {
+    return el('div', { class: 'empty' },
+      el('div', { class: 'big', text: '🧼' }),
+      el('h2', { text: 'אין מילים ביומן הטעויות' }),
+      el('a', { class: 'btn primary mt', href: '#/mistakes' }, 'חזרה ליומן'));
+  }
+  return quiz(words, null, { distractors: all, back: '#/mistakes?section=vocab' });
+}
+
+const journalNote = (n) => el('p', { class: 'mute2 mt' },
+  `${n === 1 ? 'מילה אחת שטעית בה נשמרה' : `${n} מילים שטעית בהן נשמרו`} ב`,
+  el('a', { href: '#/mistakes?section=vocab', style: 'color:var(--brand-2);font-weight:700' }, 'יומן הטעויות'), '.');
 
 function menu(all, diff) {
   const words = diff ? all.filter((w) => w.diff === diff) : all;
@@ -143,6 +161,8 @@ function cards(words, diff) {
   }
 
   let i = 0, revealed = false;
+  const roundStart = Date.now();
+  const missed = new Set();
   const tally = { again: 0, hard: 0, good: 0, easy: 0 };
   const host = el('div');
   const bar = el('div', { class: 'simbar' });
@@ -201,6 +221,8 @@ function cards(words, diff) {
 
   function grade(w, g) {
     const card = reviewWord(w.id, GRADES[g]);
+    store.recordVocab(w.id, g !== 'again', { mode: 'cards', roundStart });
+    if (g === 'again') missed.add(w.id);
     tally[g] += 1;
     if (g === 'again') queue.push(w); // forgotten words come back at the end of this round
     toast(g === 'again' ? 'המילה תחזור שוב בסבב הזה' : `המילה תחזור ${whenHe(card.interval)}`);
@@ -221,6 +243,7 @@ function cards(words, diff) {
       el('h2', { text: `סיימת את הסבב · ${done} חזרות` }),
       list,
       el('p', { class: 'mute2 mt', text: 'מילים שלא זכרת חזרו אליך שוב בסוף הסבב. כל השאר יחזרו לפי מה שסימנת.' }),
+      missed.size ? journalNote(missed.size) : null,
       el('div', { class: 'row mt', style: 'justify-content:center' },
         el('a', { class: 'btn primary', href: vocabHref(null, diff) }, 'חזרה לאוצר מילים'),
         el('a', { class: 'btn', href: vocabHref('quiz', diff) }, 'תרגול אמריקאי'))));
@@ -244,7 +267,7 @@ function cards(words, diff) {
 /* ---------------- example sentences for the answer options ---------------- */
 
 /** Split an example sentence so the (possibly inflected) target word is wrapped in <mark>. */
-function highlight(sentence, word) {
+export function highlight(sentence, word) {
   const lower = word.toLowerCase();
   const stem = lower.replace(/(e|y)$/, '');
   const base = (stem.length >= 3 ? stem : lower).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -271,9 +294,11 @@ function examplesPanel(choices, answer, picked) {
 }
 
 /* ---------------- multiple-choice drill ---------------- */
-function quiz(words, diff) {
+function quiz(words, diff, { distractors = words, back = vocabHref(null, diff) } = {}) {
   const wrap = el('div');
   const pool = shuffle(words).slice(0, 20);
+  const roundStart = Date.now();
+  const missed = new Set();
   let i = 0, correct = 0, locked = false;
   let showEx = false; // once opened, examples stay open for the rest of the round
   const host = el('div');
@@ -288,15 +313,16 @@ function quiz(words, diff) {
         el('div', { class: 'ring', style: `--v:${pct(correct, pool.length)}` },
           el('div', null, el('b', { text: pct(correct, pool.length) + '%' }), el('span', { text: 'דיוק' }))),
         el('p', { class: 'muted', style: 'margin-top:.8rem', text: `${correct}/${pool.length}` }),
+        missed.size ? journalNote(missed.size) : null,
         el('div', { class: 'row mt', style: 'justify-content:center' },
           el('button', { class: 'btn primary', onclick: () => location.reload() }, 'סבב נוסף'),
-          el('a', { class: 'btn', href: vocabHref(null, diff) }, 'חזרה'))));
+          el('a', { class: 'btn', href: back }, 'חזרה'))));
       return;
     }
     const w = pool[i];
     const toEnglish = Math.random() < 0.5;
-    const others = shuffle(words.filter((x) => x.id !== w.id && x.pos === w.pos)).slice(0, 3);
-    const fill = others.length === 3 ? others : [...others, ...shuffle(words.filter((x) => x.id !== w.id)).slice(0, 3 - others.length)];
+    const others = shuffle(distractors.filter((x) => x.id !== w.id && x.pos === w.pos)).slice(0, 3);
+    const fill = others.length === 3 ? others : [...others, ...shuffle(distractors.filter((x) => x.id !== w.id && !others.includes(x))).slice(0, 3 - others.length)];
     const choices = shuffle([w, ...fill]);
     const answer = choices.indexOf(w);
     locked = false;
@@ -305,7 +331,7 @@ function quiz(words, diff) {
       el('span', { class: 'chip brand', text: `${i + 1}/${pool.length}` }),
       el('span', { class: 'chip', text: `${correct} נכונות` }),
       diffChip(w),
-      el('a', { class: 'btn sm ghost', href: vocabHref(null, diff) }, 'יציאה'));
+      el('a', { class: 'btn sm ghost', href: back }, 'יציאה'));
 
     const card = el('section', { class: 'card qwrap' },
       el('h3', { style: toEnglish ? '' : 'direction:ltr;text-align:left', text: toEnglish ? w.he : w.w }),
@@ -321,6 +347,8 @@ function quiz(words, diff) {
           const ok = idx === answer;
           if (ok) correct += 1;
           reviewWord(w.id, ok ? GRADES.good : GRADES.again);
+          store.recordVocab(w.id, ok, { mode: 'quiz', chosen: c.id, toEnglish, roundStart });
+          if (!ok) missed.add(w.id);
           store.touchDay(1, ok ? 1 : 0, 0);
           refreshStreak();
           [...list.children].forEach((li, k) => {

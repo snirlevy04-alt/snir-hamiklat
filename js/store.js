@@ -21,6 +21,7 @@ function fresh() {
     seen: {},
     topics: {},
     mistakes: [],
+    vocabMistakes: [], // { id, ts, mode: 'quiz' | 'cards' | 'past', chosen?, toEnglish?, misses }
     sessions: [],
     sims: [],
     vocab: {},
@@ -35,11 +36,24 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return fresh();
-    const parsed = JSON.parse(raw);
-    return deepMerge(fresh(), parsed);
+    return fromSaved(JSON.parse(raw));
   } catch {
     return fresh();
   }
+}
+
+/** Saved data → full state. Data from before vocabulary mistakes were journaled gets its
+    existing misses filled in: a word whose most recent review was a miss has reps 0 and at
+    least one lapse, and a miss sets `due` 8 minutes after the moment it happened. */
+function fromSaved(parsed) {
+  const st = deepMerge(fresh(), parsed);
+  if (!Array.isArray(parsed.vocabMistakes)) {
+    st.vocabMistakes = Object.entries(st.vocab)
+      .filter(([, c]) => c && c.reps === 0 && c.lapses > 0)
+      .map(([id, c]) => ({ id, ts: (c.due || Date.now()) - 8 * 60000, mode: 'past', misses: c.lapses }))
+      .sort((a, b) => b.ts - a.ts);
+  }
+  return st;
 }
 
 function deepMerge(base, over) {
@@ -53,14 +67,21 @@ function deepMerge(base, over) {
   return out;
 }
 
-let saveTimer;
+let saveTimer = null; // non-null only while a change is waiting to be written
+function writeNow() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { /* quota exceeded — keep running in memory */ }
+}
 export function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch { /* quota exceeded — keep running in memory */ }
-  }, 120);
+  saveTimer = setTimeout(writeNow, 120);
 }
+// Timers die with the page: a change followed at once by a reload or by closing the app
+// (e.g. the study-plan fields, which reload right after saving) must be written now.
+// Only a pending change is written, so an idle tab never overwrites newer data from another tab.
+addEventListener('pagehide', () => { if (saveTimer !== null) writeNow(); });
 
 export const get = () => state;
 
@@ -83,7 +104,27 @@ export function exportJSON() {
 export function importJSON(text) {
   const parsed = JSON.parse(text);
   if (typeof parsed !== 'object' || parsed === null) throw new Error('bad file');
-  state = deepMerge(fresh(), parsed);
+  state = fromSaved(parsed);
+  save();
+}
+
+/* ---------- vocabulary mistakes (shown in the mistake journal) ---------- */
+/**
+ * A miss adds the word to the journal (or moves it to the top). A success takes it out — but
+ * only if the miss happened before this round started, so getting a word right again a few
+ * minutes after a flashcard miss in the same round does not hide the miss.
+ */
+export function recordVocab(wordId, ok, { mode, chosen = null, toEnglish = null, roundStart = 0 } = {}) {
+  const list = state.vocabMistakes;
+  const i = list.findIndex((m) => m.id === wordId);
+  if (ok) {
+    if (i >= 0 && list[i].ts < roundStart) list.splice(i, 1);
+  } else {
+    const misses = (i >= 0 ? list[i].misses || 1 : 0) + 1;
+    if (i >= 0) list.splice(i, 1);
+    list.unshift({ id: wordId, ts: Date.now(), mode, chosen, toEnglish, misses });
+    if (list.length > 400) list.length = 400;
+  }
   save();
 }
 

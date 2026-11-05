@@ -27,7 +27,9 @@ backend — plain ES modules plus static JSON, so it runs from any static host a
 - **Full exam simulation** — six scored chapters with per-chapter timers, matching the
   published exam structure (see below).
 - **Mistake journal** — every wrong answer is stored with its explanation and can be
-  re-drilled as a dedicated set.
+  re-drilled as a dedicated set. Vocabulary misses (a wrong quiz answer or "לא זכרתי" on a
+  flashcard) are journaled too, with the option picked and the example sentence; a word
+  leaves the journal once it is answered correctly in a later round.
 - **Vocabulary with spaced repetition** — an SM-2 variant schedules reviews; flashcards
   plus a multiple-choice quiz mode. Every word is tagged easy / medium / hard (levels 1–2 / 3–4 / 5,
   or an explicit `diff` field in `vocab.json`), and both modes can be limited to one
