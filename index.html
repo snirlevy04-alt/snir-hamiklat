@@ -70,6 +70,23 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script>
+  setTimeout(() => {
+    const boot = document.getElementById('boot');
+    if (!boot || !boot.querySelector('.boot-logo')) return;
+    const link = 'https://snirlevy04-alt.github.io/snir-hamiklat/';
+    boot.innerHTML = location.protocol === 'file:'
+      ? `<div class="card" style="max-width:420px"><h2>האפליקציה לא נטענה</h2><p class="muted">פתחת את הקובץ ישירות מהמחשב. האפליקציה עובדת רק דרך הקישור:</p><p><a href="${link}">${link}</a></p></div>`
+      : `<div class="card" style="max-width:420px"><h2>האפליקציה לא נטענה</h2><p class="muted">בדוק שיש חיבור לאינטרנט ונסה שוב.</p><button class="btn primary" id="retry">נסה שוב</button></div>`;
+    const retry = document.getElementById('retry');
+    if (retry) retry.onclick = async () => {
+      if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k);
+      location.reload();
+    };
+  }, 15000);
+</script>
+
 <script type="module" src="js/main.js"></script>
 <noscript><p style="padding:2rem;text-align:center">האפליקציה דורשת JavaScript פעיל.</p></noscript>
 </body>

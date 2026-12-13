@@ -324,8 +324,8 @@ function quiz(words, diff, { distractors = words, back = vocabHref(null, diff) }
     }
     const w = pool[i];
     const toEnglish = Math.random() < 0.5;
-    const others = shuffle(distractors.filter((x) => x.id !== w.id && x.pos === w.pos)).slice(0, 3);
-    const fill = others.length === 3 ? others : [...others, ...shuffle(distractors.filter((x) => x.id !== w.id && !others.includes(x))).slice(0, 3 - others.length)];
+    const others = shuffle(distractors.filter((x) => x.id !== w.id && x.pos === w.pos && x.he !== w.he)).slice(0, 3);
+    const fill = others.length === 3 ? others : [...others, ...shuffle(distractors.filter((x) => x.id !== w.id && x.he !== w.he && !others.includes(x))).slice(0, 3 - others.length)];
     const choices = shuffle([w, ...fill]);
     const answer = choices.indexOf(w);
     locked = false;

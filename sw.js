@@ -1,7 +1,7 @@
 /* Snir HaMiklat — service worker
    App shell + question bank are cached so the app works offline. */
 
-const VERSION = 'v1.7.1';
+const VERSION = 'v1.7.2';
 const CACHE = `snir-hamiklat-${VERSION}`;
 
 const SHELL = [
@@ -69,6 +69,8 @@ self.addEventListener('message', (e) => {
   if (e.data === 'skip-waiting') self.skipWaiting();
 });
 
+const FRESH_FIRST = /\/(js|css|data)\/|\.webmanifest$/;
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -81,8 +83,10 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       try {
         const net = await fetch(req);
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', net.clone());
+        if (net.ok) {
+          const cache = await caches.open(CACHE);
+          cache.put('./index.html', net.clone());
+        }
         return net;
       } catch {
         return (await caches.match('./index.html')) || Response.error();
@@ -91,12 +95,33 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Everything else: cache first, refresh in the background.
+  // App code and data: network first so returning devices get updates; cache is the offline fallback.
+  if (FRESH_FIRST.test(url.pathname)) {
+    e.respondWith((async () => {
+      let res = null;
+      try {
+        res = await fetch(req, { cache: 'no-cache' });
+      } catch { /* offline */ }
+      if (res && res.ok) {
+        if (res.type === 'basic') {
+          // Clone before returning: the body is read once it is handed to the browser.
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      }
+      return (await caches.match(req)) || res || new Response('offline', { status: 503 });
+    })());
+    return;
+  }
+
+  // Images and icons: cache first, refresh in the background.
   e.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: false });
     const network = fetch(req).then((res) => {
       if (res && res.ok && res.type === 'basic') {
-        caches.open(CACHE).then((c) => c.put(req, res.clone()));
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
       }
       return res;
     }).catch(() => null);

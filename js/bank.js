@@ -100,7 +100,7 @@ export const TOPIC_HE = {
   'grammar:preposition': 'מילות יחס',
   'grammar:connector': 'מילות קישור',
   'grammar:relative': 'פסוקיות זיקה',
-  'grammar:passive': 'סביל',
+  'grammar:passive': 'קול סביל',
   'grammar:comparative': 'השוואה',
   'grammar:word-form': 'צורת המילה',
   'grammar:modal': 'פעלים מודאליים',

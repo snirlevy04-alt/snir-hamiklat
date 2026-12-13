@@ -121,7 +121,7 @@ async function boot() {
     $('#boot').innerHTML =
       `<div class="card" style="max-width:420px"><h2>לא הצלחתי לטעון את מאגר השאלות</h2>
        <p class="muted">${err.message}</p>
-       <p class="mute2">צריך להריץ את האפליקציה משרת (למשל <code>npx serve</code>) ולא מקובץ מקומי.</p></div>`;
+       <p class="mute2">בדוק שיש חיבור לאינטרנט, ואז נסה לרענן את הדף.</p><button class="btn primary" onclick="location.reload()">נסה שוב</button></div>`;
     return;
   }
 
