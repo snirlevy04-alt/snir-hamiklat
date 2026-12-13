@@ -74,7 +74,7 @@ function questionCard(q, view, { onPick, locked, chosen, showFeedback }) {
   }
 
   if (q.section === 'restatement') {
-    card.append(el('div', { class: 'qlead', text: 'בחרו את המשפט שמנסח מחדש את המשפט הבא מבלי לשנות את משמעותו:' }));
+    card.append(el('div', { class: 'qlead', text: 'בחר את המשפט שמנסח מחדש את המשפט הבא מבלי לשנות את משמעותו:' }));
   }
 
   card.append(el('div', { class: 'qtext', text: q.text }));

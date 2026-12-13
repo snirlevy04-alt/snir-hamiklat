@@ -2,7 +2,7 @@
 import { el, hebDate, LETTERS, pct } from '../util.js';
 import * as store from '../store.js';
 import { SECTION_META } from '../store.js';
-import { getBank, topicHe } from '../bank.js';
+import { getBank, topicHe, posHe } from '../bank.js';
 import { diffChip, highlight } from './vocab.js';
 import { face } from '../snir.js';
 
@@ -142,7 +142,7 @@ function wordEntry(m, wordById, s) {
   det.append(el('div', null,
     el('div', { class: 'exhead' },
       el('span', { class: 'exw', style: 'font-size:1.15rem', text: w.w }),
-      el('span', { class: 'vpos', text: w.pos }),
+      el('span', { class: 'vpos', text: posHe(w.pos) }),
       el('span', { class: 'exhe', text: w.he }),
       diffChip(w)),
     what,

@@ -121,9 +121,12 @@ export const TOPIC_HE = {
   'reading:inference': 'הסקה',
   'reading:vocabulary': 'מילה בהקשר',
   'reading:purpose': 'מטרת הכותב',
-  'reading:tone': 'עמדת הכותב',
+  'reading:tone': 'נימת הכותב',
   'reading:structure': 'מבנה הקטע',
   'reading:general': 'הבנת הנקרא',
 };
 
 export const topicHe = (t) => TOPIC_HE[t] || t;
+
+export const POS_HE = { verb: 'פועל', noun: 'שם עצם', 'adj.': 'שם תואר', 'adv.': 'תואר הפועל' };
+export const posHe = (p) => POS_HE[p] || p;

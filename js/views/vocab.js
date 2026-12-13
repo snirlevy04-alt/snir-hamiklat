@@ -1,7 +1,7 @@
 /* Vocabulary — spaced-repetition flashcards + multiple-choice drill */
 import { el, shuffle, pick, toast, pct, LETTERS, dayKey } from '../util.js';
 import * as store from '../store.js';
-import { getBank, DIFFS, DIFF_HE, DIFF_CLS } from '../bank.js';
+import { getBank, DIFFS, DIFF_HE, DIFF_CLS, posHe } from '../bank.js';
 import { reviewWord, previewReview, dueWords, vocabStats, GRADES } from '../engine.js';
 import { refreshStreak, onLeave } from '../main.js';
 import { face, onAnswer, verdict } from '../snir.js';
@@ -68,7 +68,7 @@ function menu(all, diff) {
       diffChip(wod)),
     el('div', { class: 'vcard', style: 'min-height:auto;padding:1rem 0' },
       el('div', { class: 'vword', text: wod.w }),
-      el('div', { class: 'vpos', text: wod.pos }),
+      el('div', { class: 'vpos', text: posHe(wod.pos) }),
       el('div', { class: 'vheb', text: wod.he }),
       wod.ex ? el('div', { class: 'vex', text: `“${wod.ex}”` }) : null),
   ));
@@ -185,7 +185,7 @@ function cards(words, diff) {
         step(1, 'נסה להיזכר'),
         el('div', { class: 'vcard' },
           el('div', { class: 'vword', text: w.w }),
-          el('div', { class: 'vpos', text: w.pos }),
+          el('div', { class: 'vpos', text: posHe(w.pos) }),
           el('p', { class: 'muted', style: 'margin:.6rem 0 0', text: 'מה פירוש המילה? נסה להיזכר בראש, ואז חשוף את התרגום.' })),
         el('button', { class: 'btn primary block', onclick: reveal }, 'הצג תרגום'),
         el('p', { class: 'kbd-hint' }, 'מקלדת: ', el('kbd', { text: 'רווח' }), ' להצגת התרגום'));
@@ -207,7 +207,7 @@ function cards(words, diff) {
         step(2, 'סמן כמה טוב זכרת'),
         el('div', { class: 'vcard fc-back' },
           el('div', { class: 'vword', text: w.w }),
-          el('div', { class: 'vpos', text: w.pos }),
+          el('div', { class: 'vpos', text: posHe(w.pos) }),
           el('div', { class: 'vheb', text: w.he })),
         details.childElementCount ? details : null,
         el('h3', { class: 'fc-ask', text: 'כמה טוב זכרת את הפירוש?' }),
@@ -287,7 +287,7 @@ function examplesPanel(choices, answer, picked) {
       el('div', { class: 'exhead' },
         el('span', { class: 'lt', text: LETTERS[k] }),
         el('span', { class: 'exw', text: c.w }),
-        el('span', { class: 'vpos', text: c.pos }),
+        el('span', { class: 'vpos', text: posHe(c.pos) }),
         el('span', { class: 'exhe', text: c.he }),
         diffChip(c)),
       el('div', { class: 'vex' }, '“', ...highlight(c.ex, c.w), '”')));
