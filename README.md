@@ -9,8 +9,8 @@
 
 A zero-dependency, installable, offline-capable RTL Hebrew PWA for preparing for the
 Israeli **AMIRNET** (אמירנט) English placement exam. No build step, no framework, no
-backend — plain ES modules plus static JSON, so it runs from any static host and from
-`file://`-adjacent local servers alike.
+backend — plain ES modules plus static JSON, so it runs from any static host or local
+static server, but not from a file opened directly on disk (`file://`).
 
 | | |
 |---|---|
